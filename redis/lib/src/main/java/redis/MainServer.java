@@ -1,4 +1,4 @@
-package redis;
+package MyPrototypeVersionOfRedisServer;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
@@ -10,9 +10,10 @@ public class MainServer extends Thread {
   static Vector<Socket> listOfConnectedClients = new Vector<>();
   static HashMap<String, String> map = new HashMap<>();
   static int size = 0;
+  static ServerGUI serverInterface = new ServerGUI();
   private int firstIndex = 0;
   	public static void main(String[] args){
-  
+  		serverInterface = new ServerGUI(800,600,"Redis");
   		System.out.println("Logs from your program will appear here!");
 
   			ServerSocket serverSocket = null;
@@ -95,15 +96,34 @@ public class MainServer extends Thread {
 			String[] fullList = restOfInput[position].split("\\\\n");
 				for (int j = 0; j < fullList.length;j++) {
 					if (fullList[j].contains("PING")) {
-						System.out.println("+PONG");	
+						System.out.println("+PONG");
+						try {
+							serverInterface.readText("+PONG\n");
+						} catch (IOException e) {
+							System.out.println("Issues in getting PONG.");
+						}
 					}
 				}	
+		}
+		try {
+			serverInterface.readText("$ ");	
+		}
+		catch (IOException e) {
+			System.out.println("Issues in getting PONG.");
 		}
 	}
     private void GetCommand(String[] inputForGetting) {
     	for (String p : map.keySet()) {
 			if (p.contentEquals(inputForGetting[1])) {
-					System.out.println(map.get(p));
+					String value = map.get(p);
+					System.out.println(value);
+						try {
+							serverInterface.readText(value + "\n");
+							serverInterface.readText("$ ");
+						}
+						catch (IOException e) {
+							System.out.println("Issues in getting KeySet.");
+						}
 			}
 		}
 	}
@@ -113,6 +133,13 @@ public class MainServer extends Thread {
 			String value = inputForSetting[2];
 			map.put(inputForSetting[1], value);
 			System.out.println("OK");
+				try {
+					serverInterface.readText("OK\n");
+					serverInterface.readText("$ ");
+				}
+				catch (IOException e) {
+				System.out.println("Issues in expiring key.");
+				}
 				if ((inputForSetting.length - 1) >= 4 && (inputForSetting[3].toUpperCase()).contentEquals("PX")) {
 					int milliseconds = Integer.parseInt(inputForSetting[4]);
 				
@@ -122,6 +149,13 @@ public class MainServer extends Thread {
 						public void run() {
 							map.remove(inputForSetting[1], value);
 							System.out.println(inputForSetting[1] + " Key Expired.");
+							try {
+								serverInterface.readText(inputForSetting[1] + " Key Expired.\n");
+								serverInterface.readText("$ ");
+							}
+							catch (IOException e) {
+								System.out.println("Issues in expiring key.");
+							}
 						}
 					};
 					expiration.schedule(expiry, milliseconds);
@@ -134,6 +168,17 @@ public class MainServer extends Thread {
 	private void EchoCommand(String[] fullInput) {
 		for (int position = 1; position < fullInput.length; position++) {
 			System.out.print(fullInput[position] + " ");	
+			try {
+				serverInterface.readText(fullInput[position] + " ");
+			}
+			catch (IOException e) {
+				System.out.println("Issues in expiring key.");
+			}
+		}
+		try {
+			serverInterface.readText("\n$ ");
+		}
+		catch (IOException e) {
 		}
 		System.out.print("\n");	
 	}
