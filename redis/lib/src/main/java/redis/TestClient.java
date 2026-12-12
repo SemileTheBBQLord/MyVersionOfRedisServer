@@ -1,4 +1,4 @@
-package MyPrototypeVersionOfRedisServer;
+package redis;
 
 import java.io.*;
 import java.net.*;

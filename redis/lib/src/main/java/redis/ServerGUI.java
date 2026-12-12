@@ -1,4 +1,4 @@
-package MyPrototypeVersionOfRedisServer;
+package redis;
 
 import javax.swing.*;
 import javax.swing.text.BadLocationException;

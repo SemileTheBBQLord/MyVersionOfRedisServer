@@ -1,4 +1,4 @@
-package MyPrototypeVersionOfRedisServer;
+package redis;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
